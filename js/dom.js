@@ -1,0 +1,23 @@
+export const elements = {
+  workspace: document.getElementById("workspace"),
+  editor: document.getElementById("editor"),
+  preview: document.getElementById("preview"),
+  status: document.getElementById("status"),
+  copyButton: document.getElementById("copyButton"),
+  downloadButton: document.getElementById("downloadButton"),
+  clearButton: document.getElementById("clearButton"),
+  exampleButton: document.getElementById("exampleButton"),
+  trailingSlash: document.getElementById("trailingSlash"),
+  fullPath: document.getElementById("fullPath"),
+  stripBullets: document.getElementById("stripBullets"),
+  showRoot: document.getElementById("showRoot"),
+  rootLabel: document.getElementById("rootLabel"),
+  shareButton: document.getElementById("shareButton"),
+  imageButton: document.getElementById("imageButton"),
+  editCopyButton: document.getElementById("editCopyButton"),
+  menuButton: document.getElementById("menuButton"),
+  closeMenuButton: document.getElementById("closeMenuButton"),
+  backdrop: document.getElementById("backdrop"),
+  diagram: document.getElementById("diagram"),
+  diagramToggle: document.getElementById("diagramToggle")
+};

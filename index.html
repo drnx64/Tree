@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treeline — Indented Text to Tree Diagram</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand-row">
+      <button class="button menu-button" id="menuButton" type="button" aria-label="Open options" aria-expanded="false" aria-controls="optionsPanel">☰</button>
+      <div>
+      <h1 class="brand-title">Treeline</h1>
+      <p class="brand-description">Turn indented text into a clean tree diagram. Built by @drnx64.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="button button-primary" id="copyButton" type="button"><span class="full-label">Copy Output</span><span class="short-label">Copy</span></button>
+      <button class="button" id="shareButton" type="button"><span class="full-label">Share Link</span><span class="short-label">Share</span></button>
+      <button class="button" id="downloadButton" type="button" hidden><span class="full-label">Download</span><span class="short-label">Save</span></button>
+      <button class="button" id="imageButton" type="button" hidden><span class="full-label">Export Image</span><span class="short-label">Image</span></button>
+      <button class="button" id="editCopyButton" type="button" hidden><span class="full-label">Edit a copy</span><span class="short-label">Edit copy</span></button>
+      <button class="button button-ghost" id="clearButton" type="button">Clear</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <aside class="panel options" id="optionsPanel" aria-label="Options">
+      <div class="panel-header"><h2 class="panel-title">Options</h2><button class="button button-ghost close-button" id="closeMenuButton" type="button" aria-label="Close options">✕</button></div>
+
+      <section class="option-group">
+        <h3 class="group-title">Input</h3>
+        <fieldset class="control">
+          <legend class="control-label">Mode</legend>
+          <div class="segmented">
+            <label class="segment"><input type="radio" name="inputMode" value="outline" checked><span>Outline</span></label>
+            <label class="segment"><input type="radio" name="inputMode" value="paths"><span>Paths</span></label>
+          </div>
+          <p class="hint">Pasted Windows “Copy as path” lists are detected automatically.</p>
+        </fieldset>
+        <fieldset class="control">
+          <legend class="control-label">Indent size</legend>
+          <div class="segmented">
+            <label class="segment"><input type="radio" name="indentSize" value="2" checked><span>2 spaces</span></label>
+            <label class="segment"><input type="radio" name="indentSize" value="4"><span>4 spaces</span></label>
+            <label class="segment"><input type="radio" name="indentSize" value="tab"><span>1 tab</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="option-group">
+        <h3 class="group-title">Tree style</h3>
+        <fieldset class="control">
+          <legend class="control-label">Branches</legend>
+          <div class="segmented">
+            <label class="segment"><input type="radio" name="branchStyle" value="unicode" checked><span>Unicode</span></label>
+            <label class="segment"><input type="radio" name="branchStyle" value="ascii"><span>ASCII</span></label>
+            <label class="segment"><input type="radio" name="branchStyle" value="simple"><span>Simple</span></label>
+          </div>
+        </fieldset>
+        <label class="switch-row"><span>Trailing slash on folders</span><input class="switch" type="checkbox" role="switch" id="trailingSlash"></label>
+        <label class="switch-row"><span>Full path on nodes</span><input class="switch" type="checkbox" role="switch" id="fullPath"></label>
+        <label class="switch-row"><span>Strip list bullets</span><input class="switch" type="checkbox" role="switch" id="stripBullets" checked></label>
+      </section>
+
+      <section class="option-group">
+        <h3 class="group-title">Root</h3>
+        <label class="switch-row"><span>Show root</span><input class="switch" type="checkbox" role="switch" id="showRoot" checked></label>
+        <div class="control">
+          <label class="control-label" for="rootLabel">Root label</label>
+          <input class="field" id="rootLabel" type="text" value="." maxlength="64" spellcheck="false" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="option-group">
+        <h3 class="group-title">Structure</h3>
+        <div class="control">
+          <label class="control-label" for="sortMode">Sort</label>
+          <select class="field" id="sortMode">
+            <option value="none">Keep my order</option>
+            <option value="alphabetical">A → Z</option>
+            <option value="foldersFirst">Folders first, then A → Z</option>
+          </select>
+        </div>
+        <div class="control">
+          <label class="control-label" for="maxDepth">Max depth</label>
+          <select class="field" id="maxDepth">
+            <option value="0">Unlimited</option>
+            <option value="1">1 level</option>
+            <option value="2">2 levels</option>
+            <option value="3">3 levels</option>
+            <option value="4">4 levels</option>
+            <option value="5">5 levels</option>
+          </select>
+        </div>
+        <div class="control">
+          <label class="control-label" for="iconMode">Icons</label>
+          <select class="field" id="iconMode">
+            <option value="none">None</option>
+            <option value="emoji">Folder / file emoji</option>
+            <option value="byType">By file type</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="option-group">
+        <h3 class="group-title">Output</h3>
+        <div class="control">
+          <label class="control-label" for="outputFormat">Format</label>
+          <select class="field" id="outputFormat">
+            <option value="tree">Tree text</option>
+            <option value="markdown">Markdown code block</option>
+            <option value="json">JSON</option>
+            <option value="html">HTML list</option>
+            <option value="mermaid">Mermaid diagram</option>
+            <option value="indented">Indented text (reverse)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label class="control-label" for="imageFormat">Image export</label>
+          <select class="field" id="imageFormat">
+            <option value="png">PNG</option>
+            <option value="svg">SVG</option>
+          </select>
+        </div>
+      </section>
+
+      <footer class="about">
+        <p class="about-label">Developer</p>
+        <p class="about-handle">@drnx64</p>
+        <p class="about-note">Treeline runs entirely in your browser. Nothing you type is sent anywhere.</p>
+      </footer>
+    </aside>
+
+    <section class="panel editor-panel" aria-label="Editor">
+      <div class="panel-header">
+        <h2 class="panel-title">Input</h2>
+        <button class="button" id="exampleButton" type="button">Load Example</button>
+      </div>
+      <textarea class="editor" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+        aria-label="Indented text input" placeholder="Type an indented outline, or paste file paths…&#10;  Tab indents, Shift+Tab outdents."></textarea>
+    </section>
+
+    <section class="panel preview-panel" aria-label="Preview">
+      <div class="panel-header"><h2 class="panel-title">Tree</h2><button class="button" id="diagramToggle" type="button" hidden>Show code</button></div>
+      <pre class="preview" id="preview" aria-live="polite"></pre>
+      <div class="diagram" id="diagram" role="img" aria-label="Mermaid diagram of the tree" hidden></div>
+      <div class="status" id="status">0 nodes</div>
+    </section>
+  </main>
+  <div class="backdrop" id="backdrop"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
