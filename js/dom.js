@@ -14,10 +14,16 @@ export const elements = {
   rootLabel: document.getElementById("rootLabel"),
   shareButton: document.getElementById("shareButton"),
   imageButton: document.getElementById("imageButton"),
+  htmlButton: document.getElementById("htmlButton"),
   editCopyButton: document.getElementById("editCopyButton"),
   menuButton: document.getElementById("menuButton"),
   closeMenuButton: document.getElementById("closeMenuButton"),
   backdrop: document.getElementById("backdrop"),
   diagram: document.getElementById("diagram"),
-  diagramToggle: document.getElementById("diagramToggle")
+  diagramToggle: document.getElementById("diagramToggle"),
+  darkMode: document.getElementById("darkMode"),
+  exportMenu: document.getElementById("exportMenu"),
+  aboutButton: document.getElementById("aboutButton"),
+  aboutDialog: document.getElementById("aboutDialog"),
+  closeAboutButton: document.getElementById("closeAboutButton")
 };

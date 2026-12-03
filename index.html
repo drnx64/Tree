@@ -8,7 +8,7 @@
 <link rel="alternate icon" href="favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -16,16 +16,19 @@
   <header class="header">
     <div class="brand-row">
       <button class="button menu-button" id="menuButton" type="button" aria-label="Open options" aria-expanded="false" aria-controls="optionsPanel">☰</button>
-      <div>
       <h1 class="brand-title">Treeline</h1>
-      <p class="brand-description">Turn indented text into a clean tree diagram. Built by @drnx64.</p>
-      </div>
     </div>
     <div class="actions">
       <button class="button button-primary" id="copyButton" type="button"><span class="full-label">Copy Output</span><span class="short-label">Copy</span></button>
       <button class="button" id="shareButton" type="button"><span class="full-label">Share Link</span><span class="short-label">Share</span></button>
-      <button class="button" id="downloadButton" type="button" hidden><span class="full-label">Download</span><span class="short-label">Save</span></button>
-      <button class="button" id="imageButton" type="button" hidden><span class="full-label">Export Image</span><span class="short-label">Image</span></button>
+      <details class="export-menu" id="exportMenu">
+        <summary class="button">Export <span class="chevron" aria-hidden="true">▾</span></summary>
+        <div class="export-menu-items">
+          <button class="button" id="downloadButton" type="button" hidden><span class="full-label">Download</span><span class="short-label">Save</span></button>
+          <button class="button" id="htmlButton" type="button" hidden><span class="full-label">Export HTML</span><span class="short-label">HTML</span></button>
+          <button class="button" id="imageButton" type="button" hidden><span class="full-label">Export Image</span><span class="short-label">Image</span></button>
+        </div>
+      </details>
       <button class="button" id="editCopyButton" type="button" hidden><span class="full-label">Edit a copy</span><span class="short-label">Edit copy</span></button>
       <button class="button button-ghost" id="clearButton" type="button">Clear</button>
     </div>
@@ -132,10 +135,13 @@
         </div>
       </section>
 
+      <section class="option-group">
+        <h3 class="group-title">Appearance</h3>
+        <label class="switch-row"><span>Dark mode</span><input class="switch" type="checkbox" role="switch" id="darkMode"></label>
+      </section>
+
       <footer class="about">
-        <p class="about-label">Developer</p>
-        <p class="about-handle">@drnx64</p>
-        <p class="about-note">Treeline runs entirely in your browser. Nothing you type is sent anywhere.</p>
+        <button class="button button-ghost" id="aboutButton" type="button">About</button>
       </footer>
     </aside>
 
@@ -156,6 +162,14 @@
     </section>
   </main>
   <div class="backdrop" id="backdrop"></div>
+
+  <dialog class="about-dialog" id="aboutDialog" aria-label="About Treeline">
+    <h2>About</h2>
+    <p>Turn indented text into a clean tree diagram.</p>
+    <p>Built by <a href="https://matrix.to/#/@drnx64:matrix.org" target="_blank" rel="noopener noreferrer">@drnx64</a> on Matrix.</p>
+    <p>Treeline runs entirely in your browser. Nothing you type is sent anywhere.</p>
+    <button class="button" id="closeAboutButton" type="button">Close</button>
+  </dialog>
 
 <script type="module" src="js/main.js"></script>
 </body>

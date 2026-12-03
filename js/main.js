@@ -24,6 +24,7 @@ const STORAGE_KEY = "treeline:v1";
 
 function render() {
   elements.rootLabel.disabled = !elements.showRoot.checked;
+  document.body.classList.toggle("dark", elements.darkMode.checked);
   const options = readOptions();
   const result = generateTree(elements.editor.value, options);
   const pathNote = result.usesPaths && options.inputMode !== "paths" ? " · paths detected" : "";
@@ -157,27 +158,37 @@ function setEditorText(text) {
 
 let isShowingMermaidCode = false;
 let isMermaidReady = false;
+let mermaidDarkApplied = null;
 let diagramRenderCounter = 0;
 let diagramTimerId = 0;
 
 function prepareMermaid() {
-  if (isMermaidReady) return true;
+  const isDark = document.body.classList.contains("dark");
+  if (isMermaidReady && mermaidDarkApplied === isDark) return true;
   if (!window.mermaid) return false;
   window.mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
     theme: "base",
     flowchart: { htmlLabels: false },
-    themeVariables: {
+    themeVariables: isDark ? {
       background: "#121212",
       primaryColor: "#27272a",
       primaryTextColor: "#fafafa",
       primaryBorderColor: "#3f3f46",
       lineColor: "#a1a1aa",
-      fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+      fontFamily: "Inter, system-ui, sans-serif"
+    } : {
+      background: "#ffffff",
+      primaryColor: "#f4f4f5",
+      primaryTextColor: "#18181b",
+      primaryBorderColor: "#d4d4d8",
+      lineColor: "#71717a",
+      fontFamily: "Inter, system-ui, sans-serif"
     }
   });
   isMermaidReady = true;
+  mermaidDarkApplied = isDark;
   return true;
 }
 
@@ -269,12 +280,21 @@ elements.diagramToggle.addEventListener("click", function () {
 });
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape" && document.body.classList.contains("menu-open")) setMenuOpen(false);
+  if (event.key === "Escape" && elements.exportMenu.open) {
+    elements.exportMenu.open = false;
+    elements.exportMenu.querySelector("summary").focus();
+  }
+});
+document.addEventListener("click", function (event) {
+  if (elements.exportMenu.open && !elements.exportMenu.contains(event.target)) elements.exportMenu.open = false;
 });
 window.addEventListener("load", render);
 elements.shareButton.addEventListener("click", copyShareLink);
 elements.editCopyButton.addEventListener("click", leaveViewMode);
 elements.clearButton.addEventListener("click", function () { setEditorText(""); });
 elements.exampleButton.addEventListener("click", function () { setEditorText(EXAMPLE_TEXT); });
+elements.aboutButton.addEventListener("click", function () { elements.aboutDialog.showModal(); });
+elements.closeAboutButton.addEventListener("click", function () { elements.aboutDialog.close(); });
 
 const sharedPayload = readSharedPayload();
 const savedSession = sharedPayload ? null : loadSession();

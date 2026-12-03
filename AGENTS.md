@@ -14,7 +14,7 @@ No package.json, build step, test suite, linter, or CI.
 Serve the directory (`python -m http.server`, `npx serve`) and open it in a browser.
 **`file://` no longer works** — ES modules are blocked from file origins in Chrome/Firefox.
 Verification is manual: type in the editor, check preview/status, exercise Copy/Share and the
-Download/Export Image buttons. There is no `npm`/`pytest`/etc. to run.
+Export menu (Download / Export HTML / Export Image) buttons. There is no `npm`/`pytest`/etc. to run.
 
 Needs network for Google Fonts and mermaid (`https://cdn.jsdelivr.net/npm/mermaid@10.9.1/...`,
 pinned — don't bump casually). The app degrades if mermaid fails to load; keep that degradation.

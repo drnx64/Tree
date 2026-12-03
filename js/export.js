@@ -1,6 +1,6 @@
 import { elements } from "./dom.js";
 import { readOptions, collectControlState } from "./options.js";
-import { escapeHtml, OUTPUT_EXTENSIONS } from "./formats.js";
+import { escapeHtml, OUTPUT_EXTENSIONS, generateTree } from "./formats.js";
 
 const IMAGE_PADDING = 24;
 const IMAGE_LINE_HEIGHT = 22;
@@ -179,6 +179,52 @@ async function buildImageData(imageFormat, text) {
   return diagramSvg ? renderSvgMarkupToPng(diagramSvg) : renderTextToPng(text);
 }
 
+function buildHtmlDocument() {
+  const options = Object.assign({}, readOptions(), { outputFormat: "mermaid" });
+  const diagram = generateTree(elements.editor.value, options).output;
+  if (!diagram) return "";
+  const source = JSON.stringify(diagram).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Treeline</title>\n" +
+    "<link href=\"https://fonts.googleapis.com/css2?family=Anton+SC&family=Inter:wght@400;500;600&display=swap\" rel=\"stylesheet\">\n" +
+    "<style>\n" +
+    ":root{color-scheme:light;--bg:#ffffff;--text:#18181b;--btn-bg:#ffffff;--btn-border:#d4d4d8;--muted:#52525b}\n" +
+    "body.dark{color-scheme:dark;--bg:#121212;--text:#fafafa;--btn-bg:#1f1f23;--btn-border:#3f3f46;--muted:#a1a1aa}\n" +
+    "body{font-family:Inter,system-ui,sans-serif;margin:2rem;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%}\n" +
+    "button{appearance:none;-webkit-appearance:none;min-height:44px;padding:.55em 1em;font:inherit;color:var(--text);background:var(--btn-bg);border:1px solid var(--btn-border);border-radius:6px;cursor:pointer}\n" +
+    "pre.mermaid{text-align:center;overflow-x:auto;color:var(--muted)}\n" +
+    "pre.mermaid svg{max-width:100%;height:auto}\n" +
+    "</style>\n" +
+    "</head>\n<body>\n<button id=\"themeButton\" type=\"button\">Dark mode</button>\n" +
+    "<pre class=\"mermaid\">" + escapeHtml(diagram) + "</pre>\n" +
+    "<script src=\"https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js\"></script>\n" +
+    "<script>\n" +
+    "var source = " + source + ";\n" +
+    "function themeVariables() {\n" +
+    "  return document.body.classList.contains(\"dark\") ?\n" +
+    "    { background: \"#121212\", primaryColor: \"#27272a\", primaryTextColor: \"#fafafa\", primaryBorderColor: \"#3f3f46\", lineColor: \"#a1a1aa\", fontFamily: \"Inter, system-ui, sans-serif\" } :\n" +
+    "    { background: \"#ffffff\", primaryColor: \"#f4f4f5\", primaryTextColor: \"#18181b\", primaryBorderColor: \"#d4d4d8\", lineColor: \"#71717a\", fontFamily: \"Inter, system-ui, sans-serif\" };\n" +
+    "}\n" +
+    "function draw() {\n" +
+    "  if (!window.mermaid) return;\n" +
+    "  mermaid.initialize({ startOnLoad: false, securityLevel: \"strict\", theme: \"base\", flowchart: { htmlLabels: false }, themeVariables: themeVariables() });\n" +
+    "  var renderId = \"treeline\" + Date.now();\n" +
+    "  mermaid.render(renderId, source).then(function (result) {\n" +
+    "    document.querySelector(\"pre.mermaid\").innerHTML = result.svg;\n" +
+    "  }).catch(function () {\n" +
+    "    var leftover = document.getElementById(\"d\" + renderId);\n" +
+    "    if (leftover) leftover.remove();\n" +
+    "  });\n" +
+    "}\n" +
+    "document.getElementById(\"themeButton\").addEventListener(\"click\", function () {\n" +
+    "  var isDark = document.body.classList.toggle(\"dark\");\n" +
+    "  this.textContent = isDark ? \"Light mode\" : \"Dark mode\";\n" +
+    "  draw();\n" +
+    "});\n" +
+    "draw();\n" +
+    "</script>\n" +
+    "</body>\n</html>";
+}
+
 async function exportImage(downloads) {
   const text = elements.preview.textContent;
   if (!text) return showButtonFeedback(elements.imageButton, "Nothing to export");
@@ -202,11 +248,15 @@ export async function enableDownloads() {
   }
   elements.downloadButton.hidden = false;
   elements.imageButton.hidden = false;
+  elements.htmlButton.hidden = false;
   elements.downloadButton.addEventListener("click", function () {
     const filename = "tree." + OUTPUT_EXTENSIONS[readOptions().outputFormat];
     saveFile(downloads, elements.downloadButton, filename, elements.preview.textContent);
   });
   elements.imageButton.addEventListener("click", function () { exportImage(downloads); });
+  elements.htmlButton.addEventListener("click", function () {
+    saveFile(downloads, elements.htmlButton, "tree.html", buildHtmlDocument());
+  });
 }
 
 function encodeSharePayload(payload) {

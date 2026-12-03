@@ -1,4 +1,22 @@
 :root {
+  color-scheme: light;
+  --black: #fafafa;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --hover: #f4f4f5;
+  --border: #d4d4d8;
+  --border-strong: #a1a1aa;
+  --border-subtle: #e4e4e7;
+  --text: #18181b;
+  --muted: #52525b;
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Anton SC", Anton, Impact, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.dark {
   color-scheme: dark;
   --black: #121212;
   --surface: #18181b;
@@ -9,11 +27,6 @@
   --border-subtle: #27272a;
   --text: #fafafa;
   --muted: #a1a1aa;
-  --font-ui: "Instrument Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 *, *::before, *::after { box-sizing: inherit; }
 html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -28,6 +41,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 .header {
@@ -40,8 +54,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--border-subtle);
 }
 .brand-row { display: flex; align-items: center; gap: 12px; }
-.brand-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.brand-description { margin: 0; color: var(--muted); font-size: 13px; }
+.brand-title { margin: 0; font-size: 17px; font-weight: 400; letter-spacing: -0.01em; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .button {
@@ -59,16 +72,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms, border-color 120ms, color 120ms, transform 120ms;
+  transition: background-color 120ms, border-color 120ms, color 120ms, transform 120ms, filter 120ms;
 }
 .button:hover { background: var(--hover); border-color: var(--border-strong); }
 .button:active { transform: translateY(1px); }
 .button-primary { background: var(--text); border-color: var(--text); color: var(--black); }
-.button-primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
+.button-primary:hover { filter: brightness(0.92); }
 .button-ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .button-ghost:hover { background: var(--hover); border-color: transparent; color: var(--text); }
 .button[hidden] { display: none; }
 .menu-button, .close-button, .backdrop, .short-label { display: none; }
+
+.export-menu { position: relative; }
+.export-menu > summary { list-style: none; }
+.export-menu > summary::-webkit-details-marker { display: none; }
+.export-menu .chevron { display: inline-block; transition: transform 120ms; }
+.export-menu[open] .chevron { transform: rotate(180deg); }
+.export-menu-items {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  width: 200px;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.export-menu-items .button { width: 100%; min-width: 0; justify-content: flex-start; }
 
 .workspace {
   flex: 1;
@@ -90,7 +126,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin: 0;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -203,14 +239,25 @@ select.field {
 .preview { white-space: pre; }
 .preview:empty::before { content: "Your tree will appear here."; color: var(--muted); }
 .diagram { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
-.diagram svg { max-width: 100%; height: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .diagram[hidden], .preview[hidden] { display: none; }
 .status { padding: 8px 16px; border-top: 1px solid var(--border-subtle); color: var(--muted); font-size: 12px; }
 
 .about { position: sticky; bottom: 0; margin-top: auto; padding: 16px; background: var(--surface); border-top: 1px solid var(--border-subtle); }
-.about-label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
-.about-handle { margin: 4px 0; font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
-.about-note { margin: 0; color: var(--muted); font-size: 12px; }
+
+.about-dialog {
+  max-width: 420px;
+  padding: 24px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.about-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.about-dialog h2 { margin: 0 0 16px; font-size: 20px; }
+.about-dialog p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.about-dialog a { color: var(--text); }
+.about-dialog .button { margin-top: 16px; }
 
 body.view-mode .options, body.view-mode .editor-panel, body.view-mode #clearButton,
 body.view-mode .menu-button, body.view-mode .backdrop { display: none; }
@@ -223,11 +270,12 @@ body.view-mode .workspace { grid-template-columns: minmax(0, 1fr); }
   .header { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
   .brand-row { flex: 0 0 auto; gap: 8px; }
   .brand-title { font-size: 15px; }
-  .brand-description { display: none; }
   .button { min-height: 36px; padding: 0 8px; font-size: 12px; }
   .menu-button, .close-button { display: inline-flex; width: 36px; padding: 0; font-size: 16px; }
   .actions { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; gap: 4px; overflow-x: auto; }
   .actions .button { flex: 0 0 auto; }
+  .export-menu-items { position: fixed; top: 56px; right: 8px; }
+  .export-menu-items .button { min-height: 44px; }
   .full-label { display: none; }
   .short-label { display: inline; }
   .workspace { display: flex; flex-direction: column; }
